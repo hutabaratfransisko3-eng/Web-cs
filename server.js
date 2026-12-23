@@ -5,7 +5,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
+
+// Arahkan halaman utama langsung ke index.html
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
 
 // Pastikan setiap paragraf diawali tepat 3 spasi dan dipisah baris kosong
 function formatTigaSpasi(teks) {
