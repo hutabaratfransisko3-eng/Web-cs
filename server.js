@@ -33,13 +33,14 @@ async function generateWithGroq(nama, tglLahir, mode, tema) {
 
   const instruksiTema =
     mode === 'custom' && tema
-      ? `Tema atau alur cerita yang WAJIB diikuti: ${tema}.`
-      : `Pilih secara acak satu profesi, kota asal, dan alur kehidupan yang unik, realistis, serta berbeda dari cerita klise.`;
+      ? `Alur cerita CUSTOM (WAJIB diikuti): ${tema}. Jadikan permintaan alur custom ini sebagai prioritas utama cerita, dengan tetap menyesuaikan nama karakter "${nama}".`
+      : `Identifikasi secara otomatis asal negara, etnis, atau kultur dari nama "${nama}" (misalnya nama Spanyol/Latin dari Meksiko/Spanyol, Italia dari Italia, Jepang dari Jepang, Inggris/Amerika dari Amerika Serikat atau Inggris, dan sebagainya). Tentukan sendiri kota kelahiran, lingkungan keluarga, profesi, serta alur cerita yang realistis dan sesuai dengan latar budaya asli nama tersebut. Jangan gunakan unsur, budaya, tempat, atau istilah lokal Indonesia sama sekali (seperti SD/SMP/SMA, rupiah, desa, balai desa, RT/RW, dsb.).`;
 
   const prompt = `Buat sebuah character story dalam bahasa Indonesia tentang seseorang bernama "${nama}" yang lahir pada tanggal "${tglLahir}".
+
 ${instruksiTema}
 
-Aturan penulisan WAJIB (jangan dilanggar):
+Aturan PENULISAN & FORMAT (WAJIB):
 1. Terdiri dari tepat 4 paragraf.
 2. Tidak ada salah penulisan kata (typo), gunakan bahasa Indonesia yang baku, rapi, dan mengalir natural.
 3. Minimal 5 kata terlebih dahulu di awal setiap paragraf sebelum tanda koma pertama.
@@ -57,7 +58,7 @@ Aturan penulisan WAJIB (jangan dilanggar):
       messages: [
         {
           role: 'system',
-          content: 'Kamu adalah penulis character story roleplay profesional dalam bahasa Indonesia baku yang sangat disiplin mengikuti aturan format.'
+          content: 'Kamu adalah penulis character story profesional dalam bahasa Indonesia baku yang sangat disiplin mengikuti aturan format dan mampu menyesuaikan latar budaya cerita secara akurat berdasarkan nama karakter.'
         },
         {
           role: 'user',
