@@ -44,8 +44,9 @@ Aturan PENULISAN & FORMAT (WAJIB):
 1. Terdiri dari tepat 4 paragraf.
 2. Tidak ada salah penulisan kata (typo), gunakan bahasa Indonesia yang baku, rapi, dan mengalir natural.
 3. Minimal 5 kata terlebih dahulu di awal setiap paragraf sebelum tanda koma pertama.
-4. Jangan gunakan judul, poin, nomor, tanda kutip pembuka/penutup, atau kalimat pengantar seperti "Berikut adalah...". Langsung tulis 4 paragraf ceritanya saja.
-5. Pisahkan antar paragraf dengan satu baris kosong.`;
+4. Tanggal lahir WAJIB ditulis dengan angka persis seperti input ("${tglLahir}"), JANGAN dieja menjadi huruf atau kalimat (contoh yang BENAR: "1 Januari 2000", contoh yang SALAH: "satu Januari dua ribu").
+5. Jangan gunakan judul, poin, nomor, tanda kutip pembuka/penutup, atau kalimat pengantar seperti "Berikut adalah...". Langsung tulis 4 paragraf ceritanya saja.
+6. Pisahkan antar paragraf dengan satu baris kosong.`;
 
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
@@ -58,7 +59,7 @@ Aturan PENULISAN & FORMAT (WAJIB):
       messages: [
         {
           role: 'system',
-          content: 'Kamu adalah penulis character story profesional dalam bahasa Indonesia baku yang sangat disiplin mengikuti aturan format dan mampu menyesuaikan latar budaya cerita secara akurat berdasarkan nama karakter.'
+          content: 'Kamu adalah penulis character story profesional dalam bahasa Indonesia baku yang sangat disiplin mengikuti aturan format, selalu menulis tanggal lahir dengan angka (bukan dieja huruf), dan mampu menyesuaikan latar budaya cerita secara akurat berdasarkan nama karakter.'
         },
         {
           role: 'user',
