@@ -1,0 +1,142 @@
+const express = require('express');
+const path = require('path');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Pastikan setiap paragraf diawali tepat 3 spasi dan dipisah baris kosong
+function formatTigaSpasi(teks) {
+  return teks
+    .trim()
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0)
+    .slice(0, 4) // Batasi maksimal 4 paragraf
+    .map((p) => `   ${p}`)
+    .join('\n\n');
+}
+
+// Generate Character Story menggunakan API Groq
+async function generateWithGroq(nama, tglLahir, tema) {
+  const groqApiKey = process.env.GROQ_API_KEY;
+  if (!groqApiKey) {
+    throw new Error('GROQ_API_KEY belum diatur di Environment Variables Railway.');
+  }
+
+  const prompt = `Buat sebuah character story dalam bahasa Indonesia tentang seseorang bernama "${nama}" yang lahir pada tanggal "${tglLahir}".
+Tema atau latar belakang cerita: ${tema}.
+
+Aturan penulisan WAJIB (jangan dilanggar):
+1. Terdiri dari tepat 4 paragraf.
+2. Tidak ada salah penulisan kata (typo), gunakan bahasa Indonesia yang baku, rapi, dan mengalir natural.
+3. Minimal 5 kata terlebih dahulu di awal setiap paragraf sebelum tanda koma pertama.
+4. Jangan gunakan judul, poin, nomor, tanda kutip pembuka/penutup, atau kalimat pengantar seperti "Berikut adalah...". Langsung tulis 4 paragraf ceritanya saja.
+5. Pisahkan antar paragraf dengan satu baris kosong.`;
+
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${groqApiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+      messages: [
+        {
+          role: 'system',
+          content: 'Kamu adalah penulis character story roleplay profesional dalam bahasa Indonesia baku yang sangat disiplin mengikuti aturan format.'
+        },
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.75,
+      max_tokens: 1024
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data?.error?.message || 'Gagal memanggil API Groq.');
+  }
+
+  const rawStory = data?.choices?.[0]?.message?.content;
+  if (!rawStory) {
+    throw new Error('Respons dari Groq kosong.');
+  }
+
+  return formatTigaSpasi(rawStory);
+}
+
+app.post('/api/generate', async (req, res) => {
+  const { nama, tglLahir, tema } = req.body;
+  const pastebinKey = process.env.PASTEBIN_API_KEY;
+
+  if (!nama || !tglLahir) {
+    return res.status(400).json({ error: 'Nama karakter dan tanggal lahir wajib diisi.' });
+  }
+
+  let storyText = '';
+  try {
+    storyText = await generateWithGroq(
+      nama.trim(),
+      tglLahir.trim(),
+      (tema || 'bebas dan inspiratif').trim()
+    );
+  } catch (err) {
+    return res.status(500).json({ error: `Error Groq: ${err.message}` });
+  }
+
+  // Jika API Key Pastebin belum dipasang, tetap kirim hasil ceritanya
+  if (!pastebinKey) {
+    return res.status(200).json({
+      story: storyText,
+      pastebinUrl: null,
+      warning: 'Cerita berhasil dibuat, tapi PASTEBIN_API_KEY belum diatur di Railway.'
+    });
+  }
+
+  try {
+    const params = new URLSearchParams();
+    params.append('api_dev_key', pastebinKey);
+    params.append('api_option', 'paste');
+    params.append('api_paste_code', storyText);
+    params.append('api_paste_name', `Character Story - ${nama.trim()}`);
+    params.append('api_paste_private', '0'); // 0 = Public, 1 = Unlisted
+    params.append('api_paste_expire_date', 'N'); // Tidak pernah kedaluwarsa
+
+    const response = await fetch('https://pastebin.com/api/api_post.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+
+    const resultText = await response.text();
+
+    if (!response.ok || !resultText.startsWith('http')) {
+      return res.status(502).json({
+        story: storyText,
+        error: `Gagal upload ke Pastebin: ${resultText}`
+      });
+    }
+
+    return res.json({
+      story: storyText,
+      pastebinUrl: resultText.trim()
+    });
+  } catch (err) {
+    return res.status(500).json({
+      story: storyText,
+      error: `Terjadi kesalahan saat upload ke Pastebin: ${err.message}`
+    });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Server berjalan di port ${PORT}`);
+});

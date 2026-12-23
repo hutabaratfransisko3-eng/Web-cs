@@ -1,0 +1,12 @@
+{
+  "name": "cs-pastebin-web",
+  "version": "1.0.0",
+  "description": "Generator Character Story otomatis ke Pastebin",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1"
+  }
+}
