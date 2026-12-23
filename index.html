@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Character Story → Pastebin</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0f1117;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: #1a1d27;
+      border: 1px solid #2e3345;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.4rem; color: #c084fc; }
+    p.desc { margin: 0 0 20px; color: #94a3b8; font-size: 0.9rem; }
+    label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f1117;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #9333ea;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { background: #7e22ce; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #2e3345;
+      display: none;
+    }
+    .link-box {
+      background: #0f1117;
+      border: 1px solid #9333ea;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      word-break: break-all;
+    }
+    .link-box a { color: #c084fc; font-weight: 600; text-decoration: none; }
+    .warn { color: #fbbf24; font-size: 0.85rem; margin-bottom: 12px; }
+    pre {
+      background: #0f1117;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .copy-btn {
+      margin-top: 8px;
+      background: #334155;
+      font-size: 0.9rem;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Character Story → Pastebin</h1>
+    <p class="desc">Otomatis buat 4 paragraf (3 spasi di awal paragraf) dan unggah ke Pastebin.</p>
+
+    <form id="csForm">
+      <label for="nama">Nama Karakter</label>
+      <input type="text" id="nama" placeholder="Contoh: Esteban Villareal" required />
+
+      <label for="tglLahir">Tanggal Lahir</label>
+      <input type="text" id="tglLahir" value="1 Januari 2000" required />
+
+      <label for="tema">Alur Cerita</label>
+      <select id="tema">
+        <option value="teknik">Teknik / Mekanik</option>
+        <option value="arsitektur">Arsitektur / Perantau</option>
+        <option value="bisnis">Bisnis / Pengusaha</option>
+      </select>
+
+      <button type="submit" id="submitBtn">Generate & Upload ke Pastebin</button>
+    </form>
+
+    <div class="result" id="resultBox">
+      <div id="statusMsg"></div>
+      <div class="link-box" id="linkBox" style="display:none;">
+        Link Pastebin: <a id="pastebinLink" href="#" target="_blank" rel="noopener"></a>
+      </div>
+      <pre id="storyPreview"></pre>
+      <button type="button" class="copy-btn" id="copyBtn">Salin Teks CS</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('csForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultBox = document.getElementById('resultBox');
+    const statusMsg = document.getElementById('statusMsg');
+    const linkBox = document.getElementById('linkBox');
+    const pastebinLink = document.getElementById('pastebinLink');
+    const storyPreview = document.getElementById('storyPreview');
+    const copyBtn = document.getElementById('copyBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memproses...';
+      linkBox.style.display = 'none';
+      statusMsg.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nama: document.getElementById('nama').value,
+            tglLahir: document.getElementById('tglLahir').value,
+            tema: document.getElementById('tema').value
+          })
+        });
+
+        const data = await res.json();
+        resultBox.style.display = 'block';
+
+        if (data.story) {
+          storyPreview.textContent = data.story;
+        }
+
+        if (data.pastebinUrl) {
+          pastebinLink.href = data.pastebinUrl;
+          pastebinLink.textContent = data.pastebinUrl;
+          linkBox.style.display = 'block';
+        } else if (data.warning || data.error) {
+          statusMsg.innerHTML = `<div class="warn">${data.warning || data.error}</div>`;
+        }
+      } catch (err) {
+        resultBox.style.display = 'block';
+        statusMsg.innerHTML = `<div class="warn">Gagal terhubung ke server: ${err.message}</div>`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Generate & Upload ke Pastebin';
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(storyPreview.textContent);
+      copyBtn.textContent = 'Tersalin!';
+      setTimeout(() => (copyBtn.textContent = 'Salin Teks CS'), 1500);
+    });
+  </script>
+</body>
+</html>
