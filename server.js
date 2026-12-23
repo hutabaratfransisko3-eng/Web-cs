@@ -25,14 +25,19 @@ function formatTigaSpasi(teks) {
 }
 
 // Generate Character Story menggunakan API Groq
-async function generateWithGroq(nama, tglLahir, tema) {
+async function generateWithGroq(nama, tglLahir, mode, tema) {
   const groqApiKey = process.env.GROQ_API_KEY;
   if (!groqApiKey) {
     throw new Error('GROQ_API_KEY belum diatur di Environment Variables Railway.');
   }
 
+  const instruksiTema =
+    mode === 'custom' && tema
+      ? `Tema atau alur cerita yang WAJIB diikuti: ${tema}.`
+      : `Pilih secara acak satu profesi, kota asal, dan alur kehidupan yang unik, realistis, serta berbeda dari cerita klise.`;
+
   const prompt = `Buat sebuah character story dalam bahasa Indonesia tentang seseorang bernama "${nama}" yang lahir pada tanggal "${tglLahir}".
-Tema atau latar belakang cerita: ${tema}.
+${instruksiTema}
 
 Aturan penulisan WAJIB (jangan dilanggar):
 1. Terdiri dari tepat 4 paragraf.
@@ -79,7 +84,7 @@ Aturan penulisan WAJIB (jangan dilanggar):
 }
 
 app.post('/api/generate', async (req, res) => {
-  const { nama, tglLahir, tema } = req.body;
+  const { nama, tglLahir, mode, tema } = req.body;
   const pastebinKey = process.env.PASTEBIN_API_KEY;
 
   if (!nama || !tglLahir) {
@@ -91,7 +96,8 @@ app.post('/api/generate', async (req, res) => {
     storyText = await generateWithGroq(
       nama.trim(),
       tglLahir.trim(),
-      (tema || 'bebas dan inspiratif').trim()
+      mode || 'random',
+      (tema || '').trim()
     );
   } catch (err) {
     return res.status(500).json({ error: `Error Groq: ${err.message}` });
