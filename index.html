@@ -3,121 +3,435 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Character Story → Pastebin</title>
+  <title>CS Generator • Frenzz SAMP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: #0f1117;
-      color: #f1f5f9;
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
+      padding: 0;
     }
+
+    body {
+      background-color: #f4f4ee;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #0d0d0d;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* Top Bar */
+    .navbar {
+      background: #f4f4ee;
+      border-bottom: 3px solid #0d0d0d;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #0d0d0d;
+    }
+
+    .brand-logo {
+      background: #c8ff00;
+      border: 3px solid #0d0d0d;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: 3px 3px 0 #0d0d0d;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .brand-text {
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav-badge {
+      background: #ffffff;
+      border: 2.5px solid #0d0d0d;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      box-shadow: 2px 2px 0 #0d0d0d;
+    }
+
+    /* Container */
     .container {
       width: 100%;
-      max-width: 680px;
-      background: #1a1d27;
-      border: 1px solid #2e3345;
-      border-radius: 12px;
-      padding: 24px;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 18px;
     }
-    h1 { margin: 0 0 8px; font-size: 1.4rem; color: #c084fc; }
-    p.desc { margin: 0 0 20px; color: #94a3b8; font-size: 0.9rem; }
-    label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
+
+    /* Hero Section */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .circle-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2.5px solid #0d0d0d;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .pill-tag {
+      background: #ffffff;
+      border: 2.5px solid #0d0d0d;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: 2.5rem;
+      line-height: 1.05;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
       margin-bottom: 16px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f1117;
-      color: #f8fafc;
-      font-size: 0.95rem;
     }
-    button {
+
+    .hero-highlight {
+      display: inline-block;
+      background: #c8ff00;
+      border: 3px solid #0d0d0d;
+      padding: 2px 12px;
+      box-shadow: 4px 4px 0 #0d0d0d;
+      transform: rotate(-1.5deg);
+      margin-top: 6px;
+    }
+
+    .hero-desc {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #262626;
+      margin-bottom: 22px;
+    }
+
+    /* Decorative Badges */
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .mini-badge {
+      border: 2.5px solid #0d0d0d;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      box-shadow: 3px 3px 0 #0d0d0d;
+    }
+
+    .bg-lime { background: #c8ff00; }
+    .bg-purple { background: #c084fc; }
+    .bg-orange { background: #fb923c; }
+
+    /* Main Card */
+    .card {
+      background: #ffffff;
+      border: 3px solid #0d0d0d;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 5px 5px 0 #0d0d0d;
+    }
+
+    .card-header {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2.5px solid #0d0d0d;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    input[type="text"], textarea {
       width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      background: #9333ea;
-      color: #fff;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border: 2.5px solid #0d0d0d;
+      border-radius: 12px;
+      background: #f9f9f5;
+      color: #0d0d0d;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.9rem;
+      outline: none;
+      transition: transform 0.1s, box-shadow 0.1s;
     }
-    button:hover { background: #7e22ce; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .result {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid #2e3345;
+
+    input[type="text"]:focus, textarea:focus {
+      background: #ffffff;
+      box-shadow: 3px 3px 0 #0d0d0d;
+      transform: translate(-1px, -1px);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.5;
+    }
+
+    /* Mode Selector (Random / Custom) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      padding: 11px 12px;
+      border: 2.5px solid #0d0d0d;
+      border-radius: 12px;
+      background: #f4f4ee;
+      color: #0d0d0d;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #0d0d0d;
+      transition: all 0.1s ease;
+    }
+
+    .mode-btn.active {
+      background: #c084fc;
+    }
+
+    .mode-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #0d0d0d;
+    }
+
+    #customTemaWrap {
       display: none;
     }
-    .link-box {
-      background: #0f1117;
-      border: 1px solid #9333ea;
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      word-break: break-all;
+
+    /* Primary & Secondary Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: 3px solid #0d0d0d;
+      border-radius: 14px;
+      background: #22c55e;
+      color: #0d0d0d;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #0d0d0d;
+      transition: all 0.1s ease;
     }
-    .link-box a { color: #c084fc; font-weight: 600; text-decoration: none; }
-    .warn { color: #fbbf24; font-size: 0.85rem; margin-bottom: 12px; }
+
+    .btn-primary:hover {
+      background: #16a34a;
+    }
+
+    .btn-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #0d0d0d;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      margin-top: 10px;
+      border: 3px solid #0d0d0d;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #0d0d0d;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #0d0d0d;
+      transition: all 0.1s ease;
+    }
+
+    .btn-secondary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #0d0d0d;
+    }
+
+    /* Result Section */
+    .result-card {
+      margin-top: 22px;
+      display: none;
+    }
+
+    .link-box {
+      background: #c8ff00;
+      border: 2.5px solid #0d0d0d;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      word-break: break-all;
+      box-shadow: 3px 3px 0 #0d0d0d;
+    }
+
+    .link-box a {
+      color: #0d0d0d;
+      text-decoration: underline;
+    }
+
+    .warn-box {
+      background: #fb923c;
+      border: 2.5px solid #0d0d0d;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
     pre {
-      background: #0f1117;
-      border: 1px solid #334155;
-      border-radius: 8px;
+      background: #f9f9f5;
+      border: 2.5px solid #0d0d0d;
+      border-radius: 12px;
       padding: 14px;
       white-space: pre-wrap;
-      font-family: monospace;
-      font-size: 0.85rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
       line-height: 1.6;
       max-height: 360px;
       overflow-y: auto;
     }
-    .copy-btn {
-      margin-top: 8px;
-      background: #334155;
-      font-size: 0.9rem;
-      padding: 10px;
-    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Character Story → Pastebin</h1>
-    <p class="desc">Otomatis buat 4 paragraf (3 spasi di awal paragraf) dan unggah ke Pastebin.</p>
 
-    <form id="csForm">
-      <label for="nama">Nama Karakter</label>
-      <input type="text" id="nama" placeholder="Contoh: Esteban Villareal" required />
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">CS</div>
+      <div class="brand-text">FRENZZ SAMP</div>
+    </div>
+    <div class="nav-badge">AUTO PASTEBIN</div>
+  </header>
 
-      <label for="tglLahir">Tanggal Lahir</label>
-      <input type="text" id="tglLahir" value="1 Januari 2000" required />
+  <main class="container">
+    <div class="meta-row">
+      <div class="circle-num">01</div>
+      <div class="pill-tag">✦ GENERATOR • CHARACTER STORY</div>
+    </div>
 
-      <label for="tema">Alur Cerita</label>
-      <select id="tema">
-        <option value="teknik">Teknik / Mekanik</option>
-        <option value="arsitektur">Arsitektur / Perantau</option>
-        <option value="bisnis">Bisnis / Pengusaha</option>
-      </select>
+    <h1 class="hero-title">
+      BUAT CS<br />
+      <span class="hero-highlight">OTOMATIS</span>
+    </h1>
 
-      <button type="submit" id="submitBtn">Generate & Upload ke Pastebin</button>
-    </form>
+    <p class="hero-desc">
+      Generator character story 4 paragraf rapi (3 spasi di awal tiap paragraf) yang langsung terunggah otomatis ke link Pastebin—cepat, simpel, tanpa ribet.
+    </p>
 
-    <div class="result" id="resultBox">
+    <div class="badge-row">
+      <span class="mini-badge bg-lime">4 PARAGRAF</span>
+      <span class="mini-badge bg-purple">RANDOM / CUSTOM</span>
+      <span class="mini-badge bg-orange">EST. SA-MP</span>
+    </div>
+
+    <section class="card">
+      <div class="card-header">FORM DATA KARAKTER</div>
+
+      <form id="csForm">
+        <label for="nama">Nama Karakter</label>
+        <input type="text" id="nama" placeholder="Contoh: Jean Corleone" required />
+
+        <label for="tglLahir">Tanggal Lahir</label>
+        <input type="text" id="tglLahir" value="1 Januari 2000" required />
+
+        <label>Mode Alur Cerita</label>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="btnRandom">Random</button>
+          <button type="button" class="mode-btn" id="btnCustom">Custom</button>
+        </div>
+
+        <div id="customTemaWrap">
+          <label for="customTema">Alur Cerita Custom</label>
+          <textarea id="customTema" placeholder="Contoh: anak yatim dari pelabuhan yang jadi mekanik handal lalu sukses membuka bengkel sendiri..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">Generate & Upload ke Pastebin</button>
+      </form>
+    </section>
+
+    <section class="card result-card" id="resultBox">
+      <div class="card-header">HASIL CHARACTER STORY</div>
       <div id="statusMsg"></div>
       <div class="link-box" id="linkBox" style="display:none;">
-        Link Pastebin: <a id="pastebinLink" href="#" target="_blank" rel="noopener"></a>
+        LINK PASTEBIN: <a id="pastebinLink" href="#" target="_blank" rel="noopener"></a>
       </div>
       <pre id="storyPreview"></pre>
-      <button type="button" class="copy-btn" id="copyBtn">Salin Teks CS</button>
-    </div>
-  </div>
+      <button type="button" class="btn-secondary" id="copyBtn">Salin Teks CS</button>
+    </section>
+  </main>
 
   <script>
     const form = document.getElementById('csForm');
+    const btnRandom = document.getElementById('btnRandom');
+    const btnCustom = document.getElementById('btnCustom');
+    const customTemaWrap = document.getElementById('customTemaWrap');
+    const customTemaInput = document.getElementById('customTema');
     const submitBtn = document.getElementById('submitBtn');
     const resultBox = document.getElementById('resultBox');
     const statusMsg = document.getElementById('statusMsg');
@@ -126,6 +440,23 @@
     const storyPreview = document.getElementById('storyPreview');
     const copyBtn = document.getElementById('copyBtn');
 
+    let selectedMode = 'random';
+
+    btnRandom.addEventListener('click', () => {
+      selectedMode = 'random';
+      btnRandom.classList.add('active');
+      btnCustom.classList.remove('active');
+      customTemaWrap.style.display = 'none';
+    });
+
+    btnCustom.addEventListener('click', () => {
+      selectedMode = 'custom';
+      btnCustom.classList.add('active');
+      btnRandom.classList.remove('active');
+      customTemaWrap.style.display = 'block';
+      customTemaInput.focus();
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       submitBtn.disabled = true;
@@ -133,14 +464,25 @@
       linkBox.style.display = 'none';
       statusMsg.innerHTML = '';
 
+      const temaValue = selectedMode === 'custom' ? customTemaInput.value.trim() : '';
+
+      if (selectedMode === 'custom' && !temaValue) {
+        resultBox.style.display = 'block';
+        statusMsg.innerHTML = `<div class="warn-box">Isi dulu alur cerita custom-nya, atau pilih mode Random.</div>`;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Generate & Upload ke Pastebin';
+        return;
+      }
+
       try {
         const res = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            nama: document.getElementById('nama').value,
-            tglLahir: document.getElementById('tglLahir').value,
-            tema: document.getElementById('tema').value
+            nama: document.getElementById('nama').value.trim(),
+            tglLahir: document.getElementById('tglLahir').value.trim(),
+            mode: selectedMode,
+            tema: temaValue
           })
         });
 
@@ -156,11 +498,11 @@
           pastebinLink.textContent = data.pastebinUrl;
           linkBox.style.display = 'block';
         } else if (data.warning || data.error) {
-          statusMsg.innerHTML = `<div class="warn">${data.warning || data.error}</div>`;
+          statusMsg.innerHTML = `<div class="warn-box">${data.warning || data.error}</div>`;
         }
       } catch (err) {
         resultBox.style.display = 'block';
-        statusMsg.innerHTML = `<div class="warn">Gagal terhubung ke server: ${err.message}</div>`;
+        statusMsg.innerHTML = `<div class="warn-box">Gagal terhubung ke server: ${err.message}</div>`;
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Generate & Upload ke Pastebin';
