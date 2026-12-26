@@ -47,7 +47,9 @@ Aturan PENULISAN & FORMAT (WAJIB):
 4. Minimal 5 kata terlebih dahulu di awal setiap paragraf sebelum tanda koma pertama.
 5. Tanggal lahir WAJIB ditulis dengan angka persis seperti input ("${tglLahir}"), JANGAN dieja menjadi huruf atau kalimat (contoh yang BENAR: "1 Januari 2000", contoh yang SALAH: "satu Januari dua ribu").
 6. Jangan gunakan judul, poin, nomor, tanda kutip pembuka/penutup, atau kalimat pengantar seperti "Berikut adalah...". Langsung tulis 4 paragraf ceritanya saja.
-7. Pisahkan antar paragraf dengan satu baris kosong.`;
+7. Pisahkan antar paragraf dengan satu baris kosong.
+8. Gunakan huruf kapital yang benar sesuai EYD/PUEBI untuk semua nama diri dan entitas resmi (nama kota, negara, jalan, sekolah, universitas, rumah sakit, perusahaan, dan organisasi). Contoh yang BENAR: "Kota San Fierro", "Universitas Harvard", "Jalan Sudirman". Contoh yang SALAH: "kota San Fierro", "universitas Harvard", "jalan Sudirman".
+`;
 
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
