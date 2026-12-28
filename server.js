@@ -12,12 +12,12 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Pastikan setiap paragraf diawali tepat 3 spasi dan dipisah baris kosong
+// Pastikan setiap paragraf diawali tepat 3 spasi, tanpa spasi ganda di dalam kalimat, dan dipisah baris kosong
 function formatTigaSpasi(teks) {
   return teks
     .trim()
     .split(/\n\s*\n/)
-    .map((p) => p.trim())
+    .map((p) => p.replace(/[ \t]+/g, ' ').trim())
     .filter((p) => p.length > 0)
     .slice(0, 4) // Batasi maksimal 4 paragraf
     .map((p) => `   ${p}`)
@@ -40,16 +40,25 @@ async function generateWithGroq(nama, tglLahir, mode, tema) {
 
 ${instruksiTema}
 
-Aturan PENULISAN & FORMAT (WAJIB):
+Aturan GAYA BAHASA & ANTI-AI (WAJIB):
+1. Tulis dengan gaya bahasa bercerita yang natural, luwes, mengalir, dan terasa seperti ditulis oleh manusia asli — JANGAN terdengar kaku, datar, atau seperti hasil AI.
+2. Buat kalimat yang saling menyatu dan utuh. DILARANG membuat deretan kalimat pendek yang terpotong-potong.
+3. Jaga alur waktu dan perkembangan karakter agar realistis, bertahap, dan tidak melompat-lompat terlalu cepat.
+
+Aturan EYD, KBBI & KAPITALISASI (WAJIB):
+1. Gunakan kata baku sesuai KBBI. Contoh yang WAJIB benar: "mengorganisasi" (bukan "mengorganisir"), "andal" (bukan "handal"), "sedikit pun" (bukan "sedikitpun"), "analisis" (bukan "analisa"), "praktik" (bukan "praktek"), "risiko" (bukan "resiko"), "aktivitas" (bukan "aktifitas").
+2. Penulisan imbuhan "di-" yang benar (digabung untuk kata kerja pasif seperti "dibesarkan", "dipukul", "dikenal"; dipisah untuk kata depan tempat seperti "di rumah", "di kota").
+3. Penulisan "-nya" selalu digabung (contoh: "ayahnya", "ibunya", bukan "ayah nya").
+4. Gunakan huruf kapital HANYA untuk nama diri dan entitas resmi (contoh: "Kota San Fierro", "Universitas Harvard"). Kata umum seperti "ayahnya", "ibunya", "kota", "negara", "sekolah" WAJIB huruf kecil jika berada di tengah kalimat.
+5. Tidak boleh ada typo, singkatan (seperti "yg"), atau spasi ganda di dalam kalimat.
+
+Aturan FORMAT (WAJIB):
 1. Terdiri dari tepat 4 paragraf.
-2. Setiap paragraf WAJIB memiliki minimal 4 kalimat yang lengkap, padat, dan saling terhubung (tidak boleh kurang dari 4 kalimat per paragraf).
-3. Tidak ada salah penulisan kata (typo), gunakan bahasa Indonesia yang baku, rapi, dan mengalir natural.
-4. Minimal 5 kata terlebih dahulu di awal setiap paragraf sebelum tanda koma pertama.
-5. Tanggal lahir WAJIB ditulis dengan angka persis seperti input ("${tglLahir}"), JANGAN dieja menjadi huruf atau kalimat (contoh yang BENAR: "1 Januari 2000", contoh yang SALAH: "satu Januari dua ribu").
-6. Jangan gunakan judul, poin, nomor, tanda kutip pembuka/penutup, atau kalimat pengantar seperti "Berikut adalah...". Langsung tulis 4 paragraf ceritanya saja.
-7. Pisahkan antar paragraf dengan satu baris kosong.
-8. Gunakan huruf kapital yang benar sesuai EYD/PUEBI untuk semua nama diri dan entitas resmi (nama kota, negara, jalan, sekolah, universitas, rumah sakit, perusahaan, dan organisasi). Contoh yang BENAR: "Kota San Fierro", "Universitas Harvard", "Jalan Sudirman". Contoh yang SALAH: "kota San Fierro", "universitas Harvard", "jalan Sudirman".
-`;
+2. Setiap paragraf WAJIB memiliki minimal 4 kalimat yang lengkap, padat, dan saling terhubung.
+3. Minimal 5 kata terlebih dahulu di awal setiap paragraf sebelum tanda koma pertama.
+4. Tanggal lahir WAJIB ditulis dengan angka persis seperti input ("${tglLahir}"), JANGAN dieja menjadi huruf.
+5. Jangan gunakan judul, poin, nomor, tanda kutip pembuka/penutup, atau kalimat pengantar. Langsung tulis 4 paragraf ceritanya saja.
+6. Pisahkan antar paragraf dengan satu baris kosong.`;
 
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
@@ -62,14 +71,14 @@ Aturan PENULISAN & FORMAT (WAJIB):
       messages: [
         {
           role: 'system',
-          content: 'Kamu adalah penulis character story profesional dalam bahasa Indonesia baku yang sangat disiplin mengikuti aturan format, selalu menulis minimal 4 kalimat per paragraf, selalu menulis tanggal lahir dengan angka (bukan dieja huruf), dan mampu menyesuaikan latar budaya cerita secara akurat berdasarkan nama karakter.'
+          content: 'Kamu adalah penulis character story profesional berbahasa Indonesia yang menulis dengan gaya bahasa natural layaknya manusia (tidak kaku seperti AI), sangat teliti terhadap KBBI/EYD, kapitalisasi yang tepat, serta selalu mematuhi aturan format.'
         },
         {
           role: 'user',
           content: prompt
         }
       ],
-      temperature: 0.75,
+      temperature: 0.78,
       max_tokens: 4096
     })
   });
