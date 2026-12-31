@@ -12,7 +12,7 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Auto-fix kapitalisasi entitas resmi (misal: "kota Chicago" -> "Kota Chicago")
+// Auto-fix kapitalisasi sesuai aturan BAB 2 server
 function rapikanKapitalisasi(teks) {
   return teks
     .replace(/\b(kota)\s+([A-Z])/g, 'Kota $2')
@@ -20,7 +20,10 @@ function rapikanKapitalisasi(teks) {
     .replace(/\b(jalan)\s+([A-Z])/g, 'Jalan $2')
     .replace(/\b(provinsi)\s+([A-Z])/g, 'Provinsi $2')
     .replace(/\b(rumah sakit)\s+([A-Z])/g, 'Rumah Sakit $2')
-    .replace(/\b(ayah|ibu)\s+nya\b/gi, '$1nya');
+    .replace(/\bNegara\s+([A-Z])/g, 'negara $1')
+    .replace(/\b(ayah|ibu|kakak|adik)\s+nya\b/gi, (m, p1) => p1.toLowerCase() + 'nya')
+    .replace(/\b(Ayah|Ibu|Kakak|Adik)nya\b/g, (m, p1) => p1.toLowerCase() + 'nya')
+    .replace(/\b(ayah|ibu|kakak|adik)\b/g, (m, p1) => p1.charAt(0).toUpperCase() + p1.slice(1));
 }
 
 // Pastikan setiap paragraf diawali tepat 3 spasi, tanpa spasi ganda di dalam kalimat, dan dipisah baris kosong
@@ -42,12 +45,14 @@ async function generateWithGroq(nama, tglLahir, mode, tema) {
     throw new Error('GROQ_API_KEY belum diatur di Environment Variables Railway.');
   }
 
+  const namaBersih = nama.replace(/_/g, ' ').trim();
+
   const instruksiTema =
     mode === 'custom' && tema
-      ? `Alur cerita CUSTOM (WAJIB diikuti): ${tema}. Jadikan permintaan alur custom ini sebagai prioritas utama cerita, dengan tetap menyesuaikan nama karakter "${nama}".`
-      : `Identifikasi secara otomatis asal negara, etnis, atau kultur dari nama "${nama}" (misalnya nama Spanyol/Latin dari Meksiko/Spanyol, Italia dari Italia, Jepang dari Jepang, Inggris/Amerika dari Amerika Serikat atau Inggris, dan sebagainya). Tentukan sendiri kota kelahiran, lingkungan keluarga, profesi, serta alur cerita yang realistis dan sesuai dengan latar budaya asli nama tersebut. Jangan gunakan unsur, budaya, tempat, atau istilah lokal Indonesia sama sekali (seperti SD/SMP/SMA, rupiah, desa, balai desa, RT/RW, dsb.).`;
+      ? `Alur cerita CUSTOM (WAJIB diikuti): ${tema}. Jadikan permintaan alur custom ini sebagai prioritas utama cerita, dengan tetap menyesuaikan nama karakter "${namaBersih}".`
+      : `Identifikasi secara otomatis asal negara, etnis, atau kultur dari nama "${namaBersih}" (misalnya nama Spanyol/Latin dari Meksiko/Spanyol, Italia dari Italia, Jepang dari Jepang, Inggris/Amerika dari Amerika Serikat atau Inggris, dan sebagainya). Tentukan sendiri kota kelahiran, lingkungan keluarga, profesi, serta alur cerita yang realistis dan sesuai dengan latar budaya asli nama tersebut. Jangan gunakan unsur, budaya, tempat, atau istilah lokal Indonesia sama sekali (seperti SD/SMP/SMA, rupiah, desa, balai desa, RT/RW, dsb.).`;
 
-  const prompt = `Buat sebuah character story dalam bahasa Indonesia tentang seseorang bernama "${nama}" yang lahir pada tanggal "${tglLahir}".
+  const prompt = `Buat sebuah character story dalam bahasa Indonesia tentang seseorang bernama "${namaBersih}" yang lahir pada tanggal "${tglLahir}".
 
 ${instruksiTema}
 
@@ -56,19 +61,25 @@ Aturan GAYA BAHASA & ANTI-AI (WAJIB):
 2. Buat kalimat yang saling menyatu dan utuh. DILARANG membuat deretan kalimat pendek yang terpotong-potong.
 3. Jaga alur waktu dan perkembangan karakter agar realistis, bertahap, dan tidak melompat-lompat terlalu cepat.
 
-Aturan EYD, KBBI & KAPITALISASI (WAJIB):
-1. Gunakan kata baku sesuai KBBI. Contoh yang WAJIB benar: "mengorganisasi" (bukan "mengorganisir"), "andal" (bukan "handal"), "sedikit pun" (bukan "sedikitpun"), "analisis" (bukan "analisa"), "praktik" (bukan "praktek"), "risiko" (bukan "resiko"), "aktivitas" (bukan "aktifitas").
-2. Penulisan imbuhan "di-" yang benar (digabung untuk kata kerja pasif seperti "dibesarkan", "dipukul", "dikenal"; dipisah untuk kata depan tempat seperti "di rumah", "di kota").
-3. Penulisan "-nya" selalu digabung (contoh: "ayahnya", "ibunya", bukan "ayah nya" atau "ibu nya").
-4. Gunakan huruf kapital untuk nama diri dan entitas resmi beserta jenisnya: contoh WAJIB "Kota Chicago", "Kota San Fierro", "Universitas Harvard", "Jalan Sudirman". JANGAN tulis "kota Chicago" atau "universitas Harvard".
-5. Kata umum seperti "ayahnya", "ibunya", "kota" (tanpa nama kota), "negara" (tanpa nama negara), "sekolah", dan profesi di tengah kalimat (contoh: "seorang guru bahasa Inggris") WAJIB huruf kecil untuk kata umumnya, dan kapital untuk nama bahasa/bangsa.
-6. Tidak boleh ada typo, singkatan (seperti "yg"), atau spasi ganda di dalam kalimat.
+Aturan KHUSUS KAPITALISASI & EYD (WAJIB DIIKUTI):
+1. Nama orang WAJIB ditulis tanpa garis bawah (contoh: "${namaBersih}") dan diawali huruf kapital.
+2. Nama negara: "Amerika Serikat" atau "negara Amerika Serikat" (huruf "n" kecil).
+3. Nama kota: diawali kapital "Kota" (contoh: "Kota Chicago", "Kota Los Santos", "Kota San Fierro").
+4. Nama entitas resmi lain: "Universitas Harvard", "Jalan Sudirman".
+5. Nama hari dan bulan: WAJIB diawali huruf kapital (contoh: "Senin", "November").
+6. Nama profesi: WAJIB diawali huruf kapital meskipun di tengah kalimat (contoh: "seorang Mekanik", "seorang Guru", "seorang Dokter", "seorang Pengusaha", "seorang Arsitek").
+7. Hubungan kekerabatan:
+   - Jika berdiri sendiri: WAJIB kapital ("Ayah", "Ibu", "Kakak", "Adik").
+   - Jika ditambah imbuhan "-nya": WAJIB huruf kecil dan digabung ("ayahnya", "ibunya", "kakaknya", "adiknya").
+8. Gunakan kata baku sesuai KBBI (contoh: "mengorganisasi", "andal", "sedikit pun", "analisis", "praktik", "risiko", "aktivitas").
+9. Penulisan imbuhan "di-" yang benar (digabung untuk kata kerja pasif seperti "dibesarkan", "dikenal"; dipisah untuk kata depan tempat seperti "di rumah", "di kota").
+10. DILARANG menyingkat kata (seperti "yg", "sdgkan", "brjln"), tidak boleh ada typo, dan tidak boleh ada spasi ganda di dalam kalimat.
 
 Aturan FORMAT (WAJIB):
 1. Terdiri dari tepat 4 paragraf.
-2. Setiap paragraf WAJIB memiliki minimal 4 kalimat yang lengkap, padat, dan saling terhubung.
+2. Setiap paragraf WAJIB memiliki minimal 4 kalimat yang lengkap, padat, dan saling terhubung. Setiap kalimat diakhiri tanda titik (.).
 3. Minimal 5 kata terlebih dahulu di awal setiap paragraf sebelum tanda koma pertama.
-4. Tanggal lahir WAJIB ditulis dengan angka persis seperti input ("${tglLahir}"), JANGAN dieja menjadi huruf.
+4. Tanggal lahir WAJIB ditulis dengan angka tanpa simbol "/" atau "-" persis seperti input ("${tglLahir}"), JANGAN dieja menjadi huruf.
 5. Jangan gunakan judul, poin, nomor, tanda kutip pembuka/penutup, atau kalimat pengantar. Langsung tulis 4 paragraf ceritanya saja.
 6. Pisahkan antar paragraf dengan satu baris kosong.`;
 
@@ -83,7 +94,7 @@ Aturan FORMAT (WAJIB):
       messages: [
         {
           role: 'system',
-          content: 'Kamu adalah penulis character story profesional berbahasa Indonesia yang menulis dengan gaya bahasa natural layaknya manusia (tidak kaku seperti AI), sangat teliti terhadap KBBI/EYD, kapitalisasi yang tepat, serta selalu mematuhi aturan format.'
+          content: 'Kamu adalah penulis character story profesional berbahasa Indonesia yang menulis dengan gaya bahasa natural layaknya manusia, sangat patuh pada aturan kapitalisasi khusus (profesi kapital seperti seorang Mekanik/Guru, kekerabatan kapital tanpa -nya seperti Ayah/Ibu tapi kecil dengan -nya seperti ayahnya/ibunya, Kota Chicago, negara Amerika Serikat), serta selalu mematuhi aturan format.'
         },
         {
           role: 'user',
@@ -117,10 +128,12 @@ app.post('/api/generate', async (req, res) => {
     return res.status(400).json({ error: 'Nama karakter dan tanggal lahir wajib diisi.' });
   }
 
+  const namaBersih = nama.replace(/_/g, ' ').trim();
+
   let storyText = '';
   try {
     storyText = await generateWithGroq(
-      nama.trim(),
+      namaBersih,
       tglLahir.trim(),
       mode || 'random',
       (tema || '').trim()
@@ -143,7 +156,7 @@ app.post('/api/generate', async (req, res) => {
     params.append('api_dev_key', pastebinKey);
     params.append('api_option', 'paste');
     params.append('api_paste_code', storyText);
-    params.append('api_paste_name', `Character Story - ${nama.trim()}`);
+    params.append('api_paste_name', `Character Story - ${namaBersih}`);
     params.append('api_paste_private', '0'); // 0 = Public, 1 = Unlisted
     params.append('api_paste_expire_date', 'N'); // Tidak pernah kedaluwarsa
 
