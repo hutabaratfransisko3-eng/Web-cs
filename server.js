@@ -12,12 +12,23 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+// Auto-fix kapitalisasi entitas resmi (misal: "kota Chicago" -> "Kota Chicago")
+function rapikanKapitalisasi(teks) {
+  return teks
+    .replace(/\b(kota)\s+([A-Z])/g, 'Kota $2')
+    .replace(/\b(universitas)\s+([A-Z])/g, 'Universitas $2')
+    .replace(/\b(jalan)\s+([A-Z])/g, 'Jalan $2')
+    .replace(/\b(provinsi)\s+([A-Z])/g, 'Provinsi $2')
+    .replace(/\b(rumah sakit)\s+([A-Z])/g, 'Rumah Sakit $2')
+    .replace(/\b(ayah|ibu)\s+nya\b/gi, '$1nya');
+}
+
 // Pastikan setiap paragraf diawali tepat 3 spasi, tanpa spasi ganda di dalam kalimat, dan dipisah baris kosong
 function formatTigaSpasi(teks) {
   return teks
     .trim()
     .split(/\n\s*\n/)
-    .map((p) => p.replace(/[ \t]+/g, ' ').trim())
+    .map((p) => rapikanKapitalisasi(p.replace(/[ \t]+/g, ' ').trim()))
     .filter((p) => p.length > 0)
     .slice(0, 4) // Batasi maksimal 4 paragraf
     .map((p) => `   ${p}`)
@@ -48,9 +59,10 @@ Aturan GAYA BAHASA & ANTI-AI (WAJIB):
 Aturan EYD, KBBI & KAPITALISASI (WAJIB):
 1. Gunakan kata baku sesuai KBBI. Contoh yang WAJIB benar: "mengorganisasi" (bukan "mengorganisir"), "andal" (bukan "handal"), "sedikit pun" (bukan "sedikitpun"), "analisis" (bukan "analisa"), "praktik" (bukan "praktek"), "risiko" (bukan "resiko"), "aktivitas" (bukan "aktifitas").
 2. Penulisan imbuhan "di-" yang benar (digabung untuk kata kerja pasif seperti "dibesarkan", "dipukul", "dikenal"; dipisah untuk kata depan tempat seperti "di rumah", "di kota").
-3. Penulisan "-nya" selalu digabung (contoh: "ayahnya", "ibunya", bukan "ayah nya").
-4. Gunakan huruf kapital HANYA untuk nama diri dan entitas resmi (contoh: "Kota San Fierro", "Universitas Harvard"). Kata umum seperti "ayahnya", "ibunya", "kota", "negara", "sekolah" WAJIB huruf kecil jika berada di tengah kalimat.
-5. Tidak boleh ada typo, singkatan (seperti "yg"), atau spasi ganda di dalam kalimat.
+3. Penulisan "-nya" selalu digabung (contoh: "ayahnya", "ibunya", bukan "ayah nya" atau "ibu nya").
+4. Gunakan huruf kapital untuk nama diri dan entitas resmi beserta jenisnya: contoh WAJIB "Kota Chicago", "Kota San Fierro", "Universitas Harvard", "Jalan Sudirman". JANGAN tulis "kota Chicago" atau "universitas Harvard".
+5. Kata umum seperti "ayahnya", "ibunya", "kota" (tanpa nama kota), "negara" (tanpa nama negara), "sekolah", dan profesi di tengah kalimat (contoh: "seorang guru bahasa Inggris") WAJIB huruf kecil untuk kata umumnya, dan kapital untuk nama bahasa/bangsa.
+6. Tidak boleh ada typo, singkatan (seperti "yg"), atau spasi ganda di dalam kalimat.
 
 Aturan FORMAT (WAJIB):
 1. Terdiri dari tepat 4 paragraf.
