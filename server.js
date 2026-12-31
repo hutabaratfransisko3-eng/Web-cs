@@ -23,7 +23,9 @@ function rapikanKapitalisasi(teks) {
     .replace(/\bNegara\s+([A-Z])/g, 'negara $1')
     .replace(/\b(ayah|ibu|kakak|adik)\s+nya\b/gi, (m, p1) => p1.toLowerCase() + 'nya')
     .replace(/\b(Ayah|Ibu|Kakak|Adik)nya\b/g, (m, p1) => p1.toLowerCase() + 'nya')
-    .replace(/\b(ayah|ibu|kakak|adik)\b/g, (m, p1) => p1.charAt(0).toUpperCase() + p1.slice(1));
+    .replace(/\b(ayah|ibu|kakak|adik)\b/g, (m, p1) => p1.charAt(0).toUpperCase() + p1.slice(1))
+    // Pastikan awal paragraf & setelah titik (.) selalu huruf kapital
+    .replace(/(^|[.!?]\s+)([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
 }
 
 // Pastikan setiap paragraf diawali tepat 3 spasi, tanpa spasi ganda di dalam kalimat, dan dipisah baris kosong
@@ -70,7 +72,7 @@ Aturan KHUSUS KAPITALISASI & EYD (WAJIB DIIKUTI):
 6. Nama profesi: WAJIB diawali huruf kapital meskipun di tengah kalimat (contoh: "seorang Mekanik", "seorang Guru", "seorang Dokter", "seorang Pengusaha", "seorang Arsitek").
 7. Hubungan kekerabatan:
    - Jika berdiri sendiri: WAJIB kapital ("Ayah", "Ibu", "Kakak", "Adik").
-   - Jika ditambah imbuhan "-nya": WAJIB huruf kecil dan digabung ("ayahnya", "ibunya", "kakaknya", "adiknya").
+   - Jika ditambah imbuhan "-nya": WAJIB huruf kecil jika di tengah kalimat ("ayahnya", "ibunya", "kakaknya", "adiknya"), dan WAJIB kapital jika di awal kalimat ("Ayahnya", "Ibunya", "Kakaknya", "Adiknya").
 8. Gunakan kata baku sesuai KBBI (contoh: "mengorganisasi", "andal", "sedikit pun", "analisis", "praktik", "risiko", "aktivitas").
 9. Penulisan imbuhan "di-" yang benar (digabung untuk kata kerja pasif seperti "dibesarkan", "dikenal"; dipisah untuk kata depan tempat seperti "di rumah", "di kota").
 10. DILARANG menyingkat kata (seperti "yg", "sdgkan", "brjln"), tidak boleh ada typo, dan tidak boleh ada spasi ganda di dalam kalimat.
@@ -94,7 +96,7 @@ Aturan FORMAT (WAJIB):
       messages: [
         {
           role: 'system',
-          content: 'Kamu adalah penulis character story profesional berbahasa Indonesia yang menulis dengan gaya bahasa natural layaknya manusia, sangat patuh pada aturan kapitalisasi khusus (profesi kapital seperti seorang Mekanik/Guru, kekerabatan kapital tanpa -nya seperti Ayah/Ibu tapi kecil dengan -nya seperti ayahnya/ibunya, Kota Chicago, negara Amerika Serikat), serta selalu mematuhi aturan format.'
+          content: 'Kamu adalah penulis character story profesional berbahasa Indonesia yang menulis dengan gaya bahasa natural layaknya manusia, sangat patuh pada aturan kapitalisasi khusus (profesi kapital seperti seorang Mekanik/Guru, kekerabatan kapital tanpa -nya seperti Ayah/Ibu tapi kecil dengan -nya di tengah kalimat seperti ayahnya/ibunya, awal kalimat selalu kapital, Kota Chicago, negara Amerika Serikat), serta selalu mematuhi aturan format.'
         },
         {
           role: 'user',
